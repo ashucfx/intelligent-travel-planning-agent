@@ -208,6 +208,8 @@ npm run dev
 
 Set `VITE_API_BASE_URL` in `frontend/.env.local` if the API is not at `http://localhost:8000`. The matching backend origin must be set in `FRONTEND_ORIGIN`.
 
+On Windows, after installing backend and frontend dependencies and configuring `.env`, start both local services with `powershell -ExecutionPolicy Bypass -File .\start-local.ps1`. The launcher checks the API and frontend endpoints and opens the app at `http://127.0.0.1:5173`. Keep the backend and frontend console windows open while using the app; close them to stop the local services.
+
 ### Migrate and run the API
 
 From the repository root:
