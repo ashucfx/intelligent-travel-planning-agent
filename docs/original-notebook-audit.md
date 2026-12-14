@@ -1,0 +1,5 @@
+# Original notebook preservation
+
+The repository copy at `notebooks/original_travel_agent.ipynb` preserves the original notebook's structure and code while redacting embedded email addresses and historical public Gradio share URLs. The untouched source is kept locally and excluded from version control. The source notebook implements a Gradio interface, an OpenAI tool-calling loop in LangGraph, SerpAPI Google Flights and Google Hotels searches, and a separate SendGrid email action. Its introductory description promises Streamlit, but the code does not use Streamlit. The graph email node is empty and interrupted before execution; email is sent outside the graph. The saved SendGrid output shows HTTP 403. The inspected source includes blank API-key assignments and no visible API-key values.
+
+This backend retains SerpAPI, LangGraph, LangChain/OpenAI, and SendGrid integrations while replacing free-form tool routing with structured research and itinerary models, explicit validation, approval, persistence, and API boundaries. See the audit findings captured during Phase 1 for detailed gaps and security observations.
