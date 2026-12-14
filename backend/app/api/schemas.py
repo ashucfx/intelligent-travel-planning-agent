@@ -15,6 +15,7 @@ class CreateTripResponse(BaseModel):
 class TripResponse(BaseModel):
     trip_id: str
     status: str
+    workflow_stage: str
     approval_status: str
     email_status: str
     request: dict[str, Any]
@@ -35,6 +36,7 @@ class EmailRequest(BaseModel):
 class StatusResponse(BaseModel):
     trip_id: str
     status: str
+    workflow_stage: str
     approval_status: str
     email_status: str
 
