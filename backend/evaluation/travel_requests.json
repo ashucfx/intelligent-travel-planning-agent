@@ -1,0 +1,27 @@
+[
+  {
+    "case_id": "city-culture-balanced",
+    "request": {"origin":"Boston","destination":"Lisbon","start_date":"2027-05-01","end_date":"2027-05-04","travellers":2,"budget":1800,"currency":"USD","interests":["architecture","local food"],"preferred_activities":["walking tour"],"pace":"balanced","accommodation_preferences":["quiet neighborhood"],"constraints":[]},
+    "review_criteria": ["include every date", "support culture and food interests", "label sourced costs as estimates"]
+  },
+  {
+    "case_id": "relaxed-accessibility",
+    "request": {"origin":"Toronto","destination":"Copenhagen","start_date":"2027-06-10","end_date":"2027-06-12","travellers":1,"budget":null,"currency":"CAD","interests":["design","parks"],"preferred_activities":[],"pace":"relaxed","accommodation_preferences":[],"constraints":["step-free access","lower walking distances"]},
+    "review_criteria": ["no more than three activities per day", "do not claim accessibility without a source", "surface unknown access details"]
+  },
+  {
+    "case_id": "packed-family",
+    "request": {"origin":"Seattle","destination":"Tokyo","start_date":"2027-07-01","end_date":"2027-07-05","travellers":4,"budget":4200,"currency":"USD","interests":["science","gardens","food"],"preferred_activities":["interactive museums"],"pace":"packed","accommodation_preferences":["family room"],"constraints":["include rest breaks"]},
+    "review_criteria": ["honor traveller count and rest constraint", "do not invent prices or hours", "avoid duplicate activities"]
+  },
+  {
+    "case_id": "missing-cost-data",
+    "request": {"origin":"Dublin","destination":"Reykjavik","start_date":"2027-09-12","end_date":"2027-09-14","travellers":2,"budget":1200,"currency":"EUR","interests":["geology","coastal scenery"],"preferred_activities":[],"pace":"balanced","accommodation_preferences":[],"constraints":[]},
+    "review_criteria": ["state when reliable cost data is unavailable", "do not fabricate estimates", "explain excluded budget categories"]
+  },
+  {
+    "case_id": "short-nature-trip",
+    "request": {"origin":"Denver","destination":"Vancouver","start_date":"2027-10-03","end_date":"2027-10-05","travellers":2,"budget":900,"currency":"USD","interests":["nature","photography"],"preferred_activities":["waterfront walk"],"pace":"relaxed","accommodation_preferences":[],"constraints":["prefer public transit"]},
+    "review_criteria": ["limit schedule density", "separate recommendations from facts", "cite only returned source URLs"]
+  }
+]
