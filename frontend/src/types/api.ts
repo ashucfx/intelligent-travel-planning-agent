@@ -19,6 +19,7 @@ export interface CreateTripResponse { trip_id: string; status: string }
 export interface TripStatus {
   trip_id: string
   status: 'queued' | 'running' | 'awaiting_approval' | 'approved' | 'rejected' | 'failed' | string
+  workflow_stage: string
   approval_status: 'pending' | 'approved' | 'rejected' | string
   email_status: string
 }

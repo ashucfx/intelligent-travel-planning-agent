@@ -200,7 +200,8 @@ def create_trip(request: TravelRequest) -> CreateTripResponse:
 def get_trip(trip_id: str) -> TripResponse:
     with _session() as session:
         trip = _get_trip_or_404(TripRepository(session), trip_id)
-        return TripResponse(trip_id=trip.id, status=trip.status, approval_status=trip.approval_status,
+        return TripResponse(trip_id=trip.id, status=trip.status, workflow_stage=trip.workflow_stage,
+            approval_status=trip.approval_status,
             email_status=trip.email_status, request=trip.request_data, itinerary=trip.itinerary_data,
             validation=trip.validation_data, research=trip.research_data or [], error=trip.error_message)
 
@@ -209,7 +210,7 @@ def get_trip(trip_id: str) -> TripResponse:
 def get_status(trip_id: str) -> StatusResponse:
     with _session() as session:
         trip = _get_trip_or_404(TripRepository(session), trip_id)
-        return StatusResponse(trip_id=trip.id, status=trip.status,
+        return StatusResponse(trip_id=trip.id, status=trip.status, workflow_stage=trip.workflow_stage,
             approval_status=trip.approval_status, email_status=trip.email_status)
 
 
@@ -260,7 +261,7 @@ def approve_trip(trip_id: str, body: ApprovalRequest) -> StatusResponse:
             repo.save_result(trip, state, "rejected")
             trip.approval_status = "rejected"
             session.commit()
-        return StatusResponse(trip_id=trip.id, status=trip.status,
+        return StatusResponse(trip_id=trip.id, status=trip.status, workflow_stage=trip.workflow_stage,
             approval_status=trip.approval_status, email_status=trip.email_status)
 
 
@@ -295,5 +296,5 @@ def send_email(trip_id: str, body: EmailRequest) -> StatusResponse:
             raise HTTPException(status_code=502, detail="Email delivery failed") from exc
         trip.email_status = "accepted"
         session.commit()
-        return StatusResponse(trip_id=trip.id, status=trip.status,
+        return StatusResponse(trip_id=trip.id, status=trip.status, workflow_stage=trip.workflow_stage,
             approval_status=trip.approval_status, email_status=result)
