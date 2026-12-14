@@ -1,5 +1,6 @@
 langchain-core>=0.3.63,<2
 langchain-openai>=0.3.19,<2
+langchain-google-genai>=2.1.4,<5
 langgraph>=0.4.8,<2
 langgraph-checkpoint-postgres>=2.0.26,<4
 pydantic>=2.7.4,<3
