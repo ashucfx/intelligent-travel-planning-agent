@@ -26,22 +26,36 @@ from app.config import get_settings
 from app.database.models import TripRecord
 from app.database.repositories import TripRepository
 from app.database.session import SessionLocal, engine
+from app.database.models import utc_now
 from app.graph.workflow import build_graph, build_postgres_checkpointer
 from app.models import Itinerary, TravelRequest, ValidationReport
 from app.observability.phoenix import configure_phoenix
 from app.services.email import EmailService, SendGridClient, render_itinerary_email
 from app.tools.search import build_default_research_service
+from app.utils.logging import get_logger
 
 settings = get_settings()
 _executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="travel-workflow")
 _checkpointer = None
 _checkpointer_stack: ExitStack | None = None
 _graph = None
+logger = get_logger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     global _checkpointer, _checkpointer_stack, _graph
+    with SessionLocal.begin() as session:
+        session.execute(
+            update(TripRecord)
+            .where(TripRecord.status.in_(("queued", "running")))
+            .values(
+                status="failed",
+                workflow_stage="failed",
+                error_message="Workflow stopped when the API restarted. Create a new trip to try again.",
+                updated_at=utc_now(),
+            )
+        )
     if settings.database_url.startswith("postgresql"):
         _checkpointer_stack = ExitStack()
         _checkpointer = _checkpointer_stack.enter_context(build_postgres_checkpointer(settings.database_url))
