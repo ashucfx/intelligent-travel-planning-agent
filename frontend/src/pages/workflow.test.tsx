@@ -18,7 +18,7 @@ vi.mock('../services/apiClient', () => ({
 }))
 
 const trip = {
-  trip_id: 'trip-test', status: 'awaiting_approval', approval_status: 'pending', email_status: 'not_requested',
+  trip_id: 'trip-test', status: 'awaiting_approval', workflow_stage: 'awaiting_approval', approval_status: 'pending', email_status: 'not_requested',
   request: { origin: 'Boston', destination: 'Lisbon', start_date: '2027-05-01', end_date: '2027-05-02', travellers: 1, budget: null, currency: 'USD', interests: [], preferred_activities: [], pace: 'balanced' as const, accommodation_preferences: [], constraints: [] },
   itinerary: null, validation: { valid: true, errors: [], warnings: [] }, research: [], error: null,
 }
@@ -62,7 +62,7 @@ describe('trip planning user flows', () => {
     const user = userEvent.setup()
     vi.mocked(api.getTrip).mockResolvedValue(trip)
     vi.mocked(api.getItinerary).mockResolvedValue({ trip_id: 'trip-test', itinerary, validation: trip.validation, preview_ready: true })
-    vi.mocked(api.approveTrip).mockResolvedValue({ trip_id: 'trip-test', status: 'approved', approval_status: 'approved', email_status: 'not_requested' })
+    vi.mocked(api.approveTrip).mockResolvedValue({ trip_id: 'trip-test', status: 'approved', workflow_stage: 'approved', approval_status: 'approved', email_status: 'not_requested' })
     renderRoute('/trips/trip-test/itinerary', <ItineraryPage />)
     await user.click(await screen.findByRole('button', { name: /review and approve/i }))
     expect(api.approveTrip).not.toHaveBeenCalled()
@@ -74,7 +74,7 @@ describe('trip planning user flows', () => {
     const user = userEvent.setup()
     vi.mocked(api.getTrip).mockResolvedValue({ ...trip, approval_status: 'approved', status: 'approved' })
     vi.mocked(api.previewEmail).mockResolvedValue({ trip_id: 'trip-test', html: '<p>Preview</p>', delivery_status: 'preview' })
-    vi.mocked(api.sendEmail).mockResolvedValue({ trip_id: 'trip-test', status: 'approved', approval_status: 'approved', email_status: 'Email accepted by SendGrid (HTTP 202)' })
+    vi.mocked(api.sendEmail).mockResolvedValue({ trip_id: 'trip-test', status: 'approved', workflow_stage: 'approved', approval_status: 'approved', email_status: 'Email accepted by SendGrid (HTTP 202)' })
     renderRoute('/trips/trip-test/email', <EmailDelivery />)
     await screen.findByText('Send your plan')
     await user.type(screen.getByLabelText('Email address'), 'traveller@example.com')
