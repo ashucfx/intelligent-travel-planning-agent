@@ -18,6 +18,7 @@ class TripRecord(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     status: Mapped[str] = mapped_column(String(32), default="queued", index=True)
+    workflow_stage: Mapped[str] = mapped_column(String(40), default="queued", nullable=False)
     request_data: Mapped[dict] = mapped_column(JSON)
     itinerary_data: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     research_data: Mapped[list | None] = mapped_column(JSON, nullable=True)
