@@ -22,8 +22,25 @@ class TripRepository:
     def get(self, trip_id: str) -> TripRecord | None:
         return self.session.get(TripRecord, trip_id)
 
+    def update_progress(
+        self,
+        trip: TripRecord,
+        stage: str,
+        research_data: list[dict] | None = None,
+    ) -> None:
+        """Persist an observed graph stage and any newly completed research results."""
+        trip.workflow_stage = stage
+        if research_data is not None:
+            trip.research_data = research_data
+        self.session.commit()
+
     def save_result(self, trip: TripRecord, state: dict, status: str) -> None:
         trip.status = status
+        trip.workflow_stage = {
+            "awaiting_approval": "awaiting_approval",
+            "approved": "approved",
+            "rejected": "rejected",
+        }.get(status, status)
         next_itinerary = state.get("itinerary")
         itinerary_changed = next_itinerary is not None and next_itinerary != trip.itinerary_data
         trip.itinerary_data = next_itinerary
