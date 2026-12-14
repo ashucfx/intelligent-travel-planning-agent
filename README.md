@@ -111,7 +111,7 @@ intelligent-travel-planning-agent/
 └── README.md
 ```
 
-See [architecture](docs/architecture.md), [workflow](docs/workflow.md), [API](docs/api.md), [database](docs/database.md), [security](docs/security.md), and [evaluation](docs/evaluation.md) notes.
+See [architecture](docs/architecture.md), [workflow](docs/workflow.md), [API](docs/api.md), [database](docs/database.md), [deployment](docs/deployment.md), [security](docs/security.md), and [evaluation](docs/evaluation.md) notes.
 
 ## 🕸️ LangGraph workflow
 
