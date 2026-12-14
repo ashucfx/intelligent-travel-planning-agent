@@ -4,9 +4,9 @@ import { useQueries } from '@tanstack/react-query'
 import { api } from '../services/apiClient'
 
 const capabilities = [
-  { icon: Search, title: 'Destination research', text: 'Find useful destination information with links to the sources behind it.' },
-  { icon: CalendarDays, title: 'A plan shaped around you', text: 'Organize suggestions around your dates, pace, interests, and constraints.' },
-  { icon: ShieldCheck, title: 'Review before you decide', text: 'Check the itinerary and its assumptions before approving or emailing it.' },
+  { icon: CalendarDays, title: 'Share your trip brief', text: 'Set your dates, budget, interests, pace, and any accessibility needs.' },
+  { icon: Search, title: 'Explore with context', text: 'Review destination research with source links alongside tailored suggestions.' },
+  { icon: ShieldCheck, title: 'Review, then decide', text: 'See the complete itinerary and assumptions before you approve or share it.' },
 ]
 
 export function Home() {
@@ -24,7 +24,7 @@ export function Home() {
         <p>Build a thoughtful travel plan grounded in destination research and shaped around the way you like to explore.</p>
         <div className="hero-actions"><Link className="button button-primary button-large" to="/plan">Start planning <ArrowRight size={18} /></Link><span>Planning only · No booking required</span></div>
       </div>
-      <div className="hero-visual" aria-label="Illustration of a travel destination">
+      <div className="hero-visual" role="img" aria-label="Illustration of a hillside travel destination">
         <div className="visual-sun" /><div className="visual-hill hill-back" /><div className="visual-hill hill-front" />
         <div className="visual-city"><span /><span /><span /><span /><span /></div>
         <div className="visual-pin"><MapPin size={17} fill="currentColor" /><span>Somewhere worth going</span></div>
@@ -32,7 +32,7 @@ export function Home() {
       </div>
     </section>
     <div className="promise-strip"><span><CheckCircle2 size={16} /> Research-linked suggestions</span><span><CheckCircle2 size={16} /> Your preferences, your pace</span><span><CheckCircle2 size={16} /> You approve before sharing</span></div>
-    <section className="capabilities"><div className="section-intro"><span className="eyebrow">From first idea to clear plan</span><h2>Travel planning, with the<br />details thought through.</h2></div>
+    <section className="capabilities"><div className="section-intro"><span className="eyebrow">Three simple steps</span><h2>A clear path from idea<br />to itinerary.</h2></div>
       <div className="capability-grid">{capabilities.map(({ icon: Icon, title, text }, index) => <article className="capability-card" key={title}><div className="capability-icon"><Icon size={20} /></div><span className="capability-number">0{index + 1}</span><h3>{title}</h3><p>{text}</p></article>)}</div>
     </section>
     {savedTrips.length > 0 && <section className="recent-trips"><div className="recent-heading"><div><span className="eyebrow">Pick up where you left off</span><h2>Recent trips</h2></div><Link className="text-link" to="/history">See all <ArrowRight size={15} /></Link></div><div className="recent-grid">{savedTrips.map((trip) => <Link className="recent-card" to={`/trips/${trip.trip_id}/${trip.itinerary ? 'itinerary' : 'progress'}`} key={trip.trip_id}><span className="eyebrow">{trip.status.replaceAll('_', ' ')}</span><h3>{trip.request.destination}</h3><p>{trip.request.start_date} — {trip.request.end_date}</p></Link>)}</div></section>}

@@ -11,10 +11,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <span className="brand-mark"><Compass size={19} strokeWidth={2.2} /></span>
         <span>waypoint<span className="brand-dot">.</span></span>
       </Link>
-      <button className="mobile-menu" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} onClick={() => setMenuOpen(!menuOpen)}>
+      <button className="mobile-menu" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen(!menuOpen)}>
         {menuOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
-      <nav className={menuOpen ? 'nav-links nav-open' : 'nav-links'} aria-label="Main navigation">
+      <nav id="primary-navigation" className={menuOpen ? 'nav-links nav-open' : 'nav-links'} aria-label="Main navigation">
         <NavLink to="/" onClick={() => setMenuOpen(false)}>Overview</NavLink>
         <NavLink to="/history" onClick={() => setMenuOpen(false)}>My trips</NavLink>
         <a href={`${API_BASE_URL}/docs`} target="_blank" rel="noreferrer">How it works</a>
