@@ -51,8 +51,15 @@ async def lifespan(_: FastAPI):
     try:
         configure_phoenix(settings)
         research = build_default_research_service(settings)
-        api_key = settings.openai_api_key.get_secret_value() if settings.openai_api_key else ""
-        generator = LangChainItineraryGenerator(settings.openai_model, api_key)
+        provider_key = settings.openai_api_key if settings.llm_provider == "openai" else settings.gemini_api_key
+        api_key = provider_key.get_secret_value() if provider_key else ""
+        model_name = settings.openai_model if settings.llm_provider == "openai" else settings.gemini_model
+        generator = LangChainItineraryGenerator(
+            settings.llm_provider,
+            model_name,
+            api_key,
+            timeout_seconds=settings.model_timeout_seconds,
+        )
         _graph = build_graph(research, generator, _checkpointer, settings.max_itinerary_revisions)
     except ValueError:
         _graph = None
@@ -102,24 +109,66 @@ def _run_workflow(trip_id: str) -> None:
         if not trip:
             return
         trip.status = "running"
+        trip.workflow_stage = "validating_request"
         session.commit()
         if _graph is None:
             trip.status = "failed"
+            trip.workflow_stage = "failed"
             trip.error_message = "Planning providers are not configured. Set the required model and research API keys."
             session.commit()
             return
-        state = _graph.invoke(
-            {"request": TravelRequest.model_validate(trip.request_data), "revision_count": 0},
-            {"configurable": {"thread_id": trip_id}},
-        )
+        graph_input = {"request": TravelRequest.model_validate(trip.request_data), "revision_count": 0}
+        graph_config = {"configurable": {"thread_id": trip_id}}
+        if hasattr(_graph, "stream"):
+            stage_by_node = {
+                "validate_input": "validating_request",
+                "plan_research": "planning_research",
+                "destination_research": "researching_destination",
+                "normalize_research": "checking_research_sources",
+                "generate_itinerary": "generating_itinerary",
+                "validate_itinerary": "validating_itinerary",
+                "revise_itinerary": "revising_itinerary",
+                "approval_checkpoint": "awaiting_approval",
+            }
+            for update in _graph.stream(graph_input, graph_config, stream_mode="updates"):
+                if not isinstance(update, dict):
+                    continue
+                for node_name, node_update in update.items():
+                    stage = stage_by_node.get(node_name)
+                    if stage:
+                        research_data = (
+                            node_update.get("research_sources")
+                            if isinstance(node_update, dict) and "research_sources" in node_update
+                            else None
+                        )
+                        repo.update_progress(trip, stage, research_data)
+            state = _graph.get_state(graph_config).values
+        else:
+            state = _graph.invoke(graph_input, graph_config)
         repo.save_result(trip, state, "awaiting_approval")
     except Exception as exc:  # noqa: BLE001 - background failures must be persisted as failed trip status.
         session.rollback()
         trip = TripRepository(session).get(trip_id)
         if trip:
+            failed_stage = trip.workflow_stage
+            provider_code = getattr(exc, "code", None)
             trip.status = "failed"
+            trip.workflow_stage = "failed"
             trip.error_message = f"Workflow failed ({type(exc).__name__})"
+            if isinstance(provider_code, int) and 500 <= provider_code < 600:
+                trip.error_message += (
+                    f" (provider HTTP {provider_code}; temporary model service error. "
+                    "Please create a new trip to retry.)"
+                )
             session.commit()
+            logger.error(
+                "trip_workflow_failed",
+                extra={"context": {
+                    "error_type": type(exc).__name__,
+                    "workflow_stage": failed_stage,
+                    "provider_status_code": provider_code if isinstance(provider_code, int) else None,
+                }},
+            )
     finally:
         session.close()
 
