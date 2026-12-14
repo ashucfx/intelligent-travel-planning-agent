@@ -195,7 +195,7 @@ backend\.venv\Scripts\Activate.ps1
 python -m pip install -e "backend[dev]"
 ```
 
-Set `OPENAI_API_KEY` and `SERPAPI_API_KEY` in `.env`. For PostgreSQL, set `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB`. To use a Phoenix trace collector, install `backend[observability]` and set `PHOENIX_ENABLED=true`, `PHOENIX_COLLECTOR_ENDPOINT`, and (for hosted Phoenix) `PHOENIX_API_KEY`.
+Set `LLM_PROVIDER` to `openai` or `gemini`, then provide the matching `OPENAI_API_KEY` or `GEMINI_API_KEY`. Model names are configured with `OPENAI_MODEL` and `GEMINI_MODEL`. `MODEL_TIMEOUT_SECONDS` bounds model requests. Set `SERPAPI_API_KEY` for destination research. For PostgreSQL, set `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB`. To use a Phoenix trace collector, install `backend[observability]` and set `PHOENIX_ENABLED=true`, `PHOENIX_COLLECTOR_ENDPOINT`, and (for hosted Phoenix) `PHOENIX_API_KEY`.
 
 ### Configure and start the frontend
 
